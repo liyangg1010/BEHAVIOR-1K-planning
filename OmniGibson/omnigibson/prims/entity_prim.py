@@ -338,9 +338,9 @@ class EntityPrim(XFormPrim):
             if uniform_scale:
                 scale_along_axis = self.scale[0]
             else:
-                assert (
-                    not self.initialized
-                ), "Cannot update joint limits for a non-uniformly scaled object when already initialized."
+                assert not self.initialized, (
+                    "Cannot update joint limits for a non-uniformly scaled object when already initialized."
+                )
                 for link in self.links.values():
                     if joint.body0 == link.prim_path:
                         # Find the parent link frame orientation in the object frame. Note that we
@@ -559,9 +559,9 @@ class EntityPrim(XFormPrim):
         # Assert all nodes have in-degree of 1 except root
         in_degrees = {node: G.in_degree(node) for node in G.nodes}
         assert in_degrees[self.root_link_name] == 0, "Root link should have in-degree of 0!"
-        assert all(
-            [in_degrees[node] == 1 for node in G.nodes if node != self.root_link_name]
-        ), "All non-root links should have in-degree of 1!"
+        assert all([in_degrees[node] == 1 for node in G.nodes if node != self.root_link_name]), (
+            "All non-root links should have in-degree of 1!"
+        )
 
         self._articulation_tree = G
 
@@ -1024,24 +1024,24 @@ class EntityPrim(XFormPrim):
         if self.articulation_root_path == self.prim_path:
             this_position, this_orientation = XFormPrim.get_position_orientation(self, frame=frame)
             root_link_position, root_link_orientation = self.root_link.get_position_orientation(frame=frame)
-            assert th.allclose(
-                this_position, root_link_position, atol=1e-2
-            ), "Position mismatch between entity prim and root link"
-            assert th.allclose(
-                this_orientation, root_link_orientation, atol=1e-2
-            ), "Orientation mismatch between entity prim and root link"
+            assert th.allclose(this_position, root_link_position, atol=1e-2), (
+                "Position mismatch between entity prim and root link"
+            )
+            assert th.allclose(this_orientation, root_link_orientation, atol=1e-2), (
+                "Orientation mismatch between entity prim and root link"
+            )
             XFormPrim.set_position_orientation(self, position=position, orientation=orientation, frame=frame)
         else:
             # If the object's articulation root is NOT the entity prim, the entity prim should NOT have a
             # transform. Otherwise the root link's transform needs to get multiplied by this and it can cause
             # inaccuracies over long distances.
             local_pos, local_orn = XFormPrim.get_position_orientation(self, frame="parent")
-            assert th.allclose(
-                local_pos, th.zeros(3), atol=1e-3
-            ), "The object/entity prim of an articulated object should not have a transform if it's not the articulation root."
-            assert th.allclose(
-                local_orn, th.tensor([0.0, 0.0, 0.0, 1.0]), atol=1e-3
-            ), "The object/entity prim of an articulated object should not have a transform if it's not the articulation root."
+            assert th.allclose(local_pos, th.zeros(3), atol=1e-3), (
+                "The object/entity prim of an articulated object should not have a transform if it's not the articulation root."
+            )
+            assert th.allclose(local_orn, th.tensor([0.0, 0.0, 0.0, 1.0]), atol=1e-3), (
+                "The object/entity prim of an articulated object should not have a transform if it's not the articulation root."
+            )
 
             # Otherwise, we need to set it directly on the root link.
             self.root_link.set_position_orientation(position=position, orientation=orientation, frame=frame)
