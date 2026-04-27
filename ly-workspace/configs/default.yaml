@@ -1,0 +1,139 @@
+# VLM Decision Model Testing Framework - Default Configuration
+
+# --- OmniGibson Environment ---
+og_config_path: null
+og_config_override:
+  env:
+    device: null
+    automatic_reset: false
+    flatten_action_space: false
+    flatten_obs_space: false
+    use_external_obs: false
+    initial_pos_z_offset: 0.1
+
+  render:
+    viewer_width: 1280
+    viewer_height: 720
+
+  scene:
+    type: InteractiveTraversableScene
+    scene_model: house_double_floor_lower
+    trav_map_resolution: 0.1
+    default_erosion_radius: 0.0
+    trav_map_with_objects: true
+    num_waypoints: 1
+    waypoint_resolution: 0.2
+    scene_source: OG
+    include_robots: true
+
+  robots:
+    - type: R1Pro
+      obs_modalities: [rgb]
+      scale: 1.0
+      self_collision: false
+      action_normalize: false
+      action_type: continuous
+      grasping_mode: physical   # "physical" for starter primitives, "sticky" for symbolic
+      default_reset_mode: tuck
+      sensor_config:
+        VisionSensor:
+          sensor_kwargs:
+            image_height: 720
+            image_width: 720
+      controller_config:
+        base:
+          name: HolonomicBaseJointController
+          motor_type: position
+          command_input_limits: null
+          command_output_limits: default
+          use_impedances: false
+        trunk:
+          name: JointController
+          motor_type: position
+          command_input_limits: null
+          command_output_limits: default
+          use_impedances: false
+          use_delta_commands: false
+        arm_left:
+          name: JointController
+          motor_type: position
+          command_input_limits: null
+          command_output_limits: default
+          use_impedances: false
+          use_delta_commands: false
+        arm_right:
+          name: JointController
+          motor_type: position
+          command_input_limits: null
+          command_output_limits: default
+          use_impedances: false
+          use_delta_commands: false
+        gripper_left:
+          name: JointController
+          motor_type: position
+          command_input_limits: null
+          command_output_limits: default
+          use_impedances: false
+          use_delta_commands: false
+        gripper_right:
+          name: JointController
+          motor_type: position
+          command_input_limits: null
+          command_output_limits: default
+          use_impedances: false
+          use_delta_commands: false
+
+  objects: []
+
+  task:
+    type: BehaviorTask
+    activity_name: picking_up_trash
+    activity_definition_id: 0
+    activity_instance_id: 0
+    predefined_problem: null
+    online_object_sampling: false
+    highlight_task_relevant_objects: false
+    use_presampled_robot_pose: true
+    termination_config:
+      max_steps: 10000
+    reward_config:
+      r_potential: 1.0
+
+# --- Scene Graph Builder ---
+scene_graph:
+  egocentric: false
+  full_obs: true
+  only_true: true
+  merge_parallel_edges: true
+
+# --- VLM Configuration ---
+vlm:
+  model: Qwen3.5-397B-A17B
+  base_url: https://hm5koh9h5dmkc5ojmmp58mgdjqdmp9dk.openapi-qb.sii.edu.cn/v1
+  api_key: rAnxoF2oF+D9fR/lrBIVGMf4MCWSMwj94y7Hm2Fu+Jw=
+  api_key_env_var: OPENAI_API_KEY  # api_key 为 null 时，从此环境变量读取
+  temperature: 0.0
+  max_tokens: 1024
+  image_detail: high
+  image_resolution: [720, 720]
+
+# --- Primitive Configuration ---
+primitives:
+  type: symbolic               # "starter" or "symbolic"
+  enable_head_tracking: true
+  always_track_eef: false
+  task_relevant_objects_only: false
+  attempts_per_primitive: 3
+
+# --- Execution Configuration ---
+execution:
+  max_steps: 30
+  max_consecutive_failures: 5
+
+# --- Logging Configuration ---
+logging:
+  output_dir: ./outputs
+  save_video: true
+  save_images: true
+  save_vlm_traces: true
+  video_fps: 30
