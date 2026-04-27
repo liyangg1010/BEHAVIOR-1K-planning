@@ -6,3 +6,9 @@ gha-creds-*.json
 # training
 outputs/
 /*.ipynb
+
+# custom
+__pycache__/
+*.pyc
+.sii/
+ly-workspace/outputs
